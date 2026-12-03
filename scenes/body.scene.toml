@@ -5,7 +5,6 @@
 # so the template shrinks it to its body; a new model is made to fit inside 4/3 of its body radius.
 
 [scene]
-version = "2.0"
 
 [[object]]
 id = "7a600001"
