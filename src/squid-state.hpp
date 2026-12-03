@@ -114,6 +114,7 @@ inline constexpr auto SQUID_EDGES = std::to_array<squid_edge>({
     { squid_phase::ready, squid_command::restart, squid_phase::ready },
     { squid_phase::pause, squid_command::restart, squid_phase::ready },
     { squid_phase::play, squid_command::split_all, squid_phase::play },
+    { squid_phase::play, squid_command::calibrate, squid_phase::play },
     { squid_phase::pause, squid_command::split_all, squid_phase::pause },
     { squid_phase::descent, squid_command::pause, squid_phase::descent_pause },
     { squid_phase::descent_pause, squid_command::pause, squid_phase::descent },
@@ -293,11 +294,10 @@ inline const squid_edge *squid_game_find_edge(squid_phase from, squid_command co
     return it == SQUID_EDGES.end() ? nullptr : &*it;
 }
 
-// Calibration takes the neutral only with a gyro; on the reserve the keys and stick need no neutral.
+// Calibration takes the neutral from a sensor sample. The reserve keys and stick need no neutral.
 inline int squid_game_calibrate(squid_game &g, const rv_istate &state, uint64_t abilities)
 {
-    const bool sensor = (abilities & RV_ISOURCE_GYRO_MOVE) != 0;
-    if (!sensor) {
+    if (!squid_input_uses_sensor(state.motion, abilities)) {
         return RV_OK;
     }
     return squid_input_calibrate(g.input, state);
