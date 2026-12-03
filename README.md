@@ -1,8 +1,8 @@
-# squid-maid
+# Alkoldun in Space
 
 ## Introduction
 
-squid-maid is a single-player tilt game about getting Alkoldun home
+Alkoldun in Space is a single-player tilt game about getting Alkoldun home
 from orbit. This repository contains the source project for its
 `.mppcdisc` disc for the [3dmppc fantasy console](https://github.com/vydramain/3dmppc-polymer).
 
@@ -18,7 +18,7 @@ from the [3dmppc releases](https://github.com/vydramain/3dmppc-polymer/releases)
 Extract the archive and run this command from the extracted folder.
 
 ```sh
-./3dmppc /path/to/squid-maid.mppcdisc
+./3dmppc /path/to/alkoldun-in-space.mppcdisc
 ```
 
 ## Obtaining the sources
@@ -51,8 +51,8 @@ Run these commands from the extracted development tools folder. Replace
 `/path/to/squid-maid` with the path to the checkout containing `disc.toml`.
 
 ```sh
-./mppcburner build /path/to/squid-maid -o squid-maid.mppcdisc
-./3dmppc squid-maid.mppcdisc
+./mppcburner build /path/to/squid-maid -o alkoldun-in-space.mppcdisc
+./3dmppc alkoldun-in-space.mppcdisc
 ```
 
 To build the [browser version](docs/development.md#web-build), run the
