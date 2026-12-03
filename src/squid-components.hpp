@@ -32,7 +32,7 @@ struct squid_round {
     float dt = 0;
     // Abilities of port 0, read once per frame by the input system.
     uint64_t abilities = 0;
-    // Port 0 has a gyroscope.
+    // Port 0 uses the sensor input path.
     bool sensor = false;
     // L4 toggles it; closed at start.
     bool debug_panel = false;

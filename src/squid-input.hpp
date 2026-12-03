@@ -115,6 +115,15 @@ inline squid_tilt squid_input_pad_tilt(rv_pdklib::rv_vec4 neutral, rv_pdklib::rv
     return squid_tilt{ now.x_deg - base.x_deg, now.z_deg - base.z_deg };
 }
 
+// The touch pad advertises a gyro before it has samples. Its default motion is a level quaternion and zero
+// acceleration. A level sensor with gravity in its acceleration sample still counts as a sensor.
+inline bool squid_input_uses_sensor(const rv_imotion &motion, uint64_t abilities)
+{
+    const bool default_pose = motion.quat_x == 0.0f && motion.quat_y == 0.0f && motion.quat_z == 0.0f && motion.quat_w == 1.0f;
+    const bool no_accel = motion.accel_x == 0.0f && motion.accel_y == 0.0f && motion.accel_z == 0.0f;
+    return (abilities & RV_ISOURCE_GYRO_MOVE) != 0 && !(default_pose && no_accel);
+}
+
 // Takes the pad's current pose as neutral. The smoothed game tilt is not touched; smoothing moves it to the new zero.
 inline int squid_input_calibrate(squid_input &in, const rv_istate &state)
 {
@@ -186,8 +195,7 @@ inline squid_tilt squid_input_camera_frame(squid_tilt t, float azimuth_deg)
     return squid_tilt_clamp(squid_tilt{ x * c - z * s, x * s + z * c });
 }
 
-// One frame of dt seconds, read in the screen frame of a camera at azimuth_deg. The gyro is the source when the pad has
-// one; otherwise the stick and D-pad.
+// One frame of dt seconds in the camera's screen frame. Use sensor samples when available, or the stick and D-pad.
 // A refused frame (bad dt, non-finite stick, or non-finite quaternion on the gyro path) changes nothing.
 inline int squid_input_step(squid_input &in, const rv_istate &state, uint64_t abilities, float dt, float azimuth_deg)
 {
@@ -201,13 +209,14 @@ inline int squid_input_step(squid_input &in, const rv_istate &state, uint64_t ab
         RV_LOG_ERR(SQUID_INPUT_TAG, "step refused: left stick ({}, {}) is not finite", state.left_stick.x, state.left_stick.y);
         return RV_ERR_INVAL;
     }
-    const bool sensor = (abilities & RV_ISOURCE_GYRO_MOVE) != 0;
+    const bool gyro = (abilities & RV_ISOURCE_GYRO_MOVE) != 0;
     const rv_pdklib::rv_vec4 quat{ state.motion.quat_x, state.motion.quat_y, state.motion.quat_z, state.motion.quat_w };
-    const bool quat_bad = sensor && !std::isfinite(rv_pdklib::rv_dot(quat, quat));
+    const bool quat_bad = gyro && !std::isfinite(rv_pdklib::rv_dot(quat, quat));
     if (quat_bad) {
         RV_LOG_ERR(SQUID_INPUT_TAG, "step refused: quaternion ({}, {}, {}, {}) is not finite", quat.x, quat.y, quat.z, quat.w);
         return RV_ERR_INVAL;
     }
+    const bool sensor = squid_input_uses_sensor(state.motion, abilities);
     const squid_tilt raw =
         sensor ? squid_input_sensor_target(in.neutral, state.motion) : squid_input_reserve_step(in, state, dt);
     const squid_tilt target = squid_input_camera_frame(raw, azimuth_deg);

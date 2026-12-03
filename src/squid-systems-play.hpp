@@ -66,6 +66,7 @@ inline constexpr auto SQUID_BUTTONS = std::to_array<squid_button>({
     { RV_ISOURCE_FRONT_BTTN_EAST, squid_phase::descent_pause, squid_command::restart },
     { RV_ISOURCE_FRONT_BTTN_EAST, squid_phase::landed, squid_command::restart },
     { RV_ISOURCE_REAR_BTTN_LEFT_LOWER, squid_phase::play, squid_command::split_all },
+    { RV_ISOURCE_FRONT_BTTN_NORTH, squid_phase::play, squid_command::calibrate },
     { RV_ISOURCE_REAR_BTTN_LEFT_LOWER, squid_phase::pause, squid_command::split_all },
 });
 
@@ -94,14 +95,13 @@ inline int squid_input_press(squid_round &round, uint64_t pressed, const rv_ista
         round.lang = row->button == RV_ISOURCE_FRONT_BTTN_EAST ? squid_lang::en : squid_lang::ru;
     }
     const bool calibrating = row->command == squid_command::calibrate;
-    const bool gyroless = calibrating && !round.sensor;
-    if (gyroless) {
-        RV_LOG_INFO(SQUID_INPUT_TAG, "calibration without a gyro: the neutral stays as it is");
+    const bool skipped_calibration = calibrating && !round.sensor;
+    if (skipped_calibration) {
+        RV_LOG_INFO(SQUID_INPUT_TAG, "calibration skipped: no motion sample");
     }
     const int code = squid_game_command(round.game, row->command, state, abilities);
-    // A gyro calibration sets the neutral. The calibrate sound plays on pause, resume and restart too, and on a gyro
-    // calibration, not on a start.
-    const bool silent = row->command == squid_command::start || gyroless;
+    // The calibrate sound plays on calibration with a motion sample, pause, resume and restart.
+    const bool silent = row->command == squid_command::start || skipped_calibration;
     if (code == RV_OK) {
         round.happened[static_cast<std::size_t>(squid_sound_event::calibrate)] = !silent;
     }
@@ -131,7 +131,7 @@ inline int squid_system_input(rv_pdkkit::ecs_world &world, const rv_pdkkit::ecs_
     }
     const uint64_t abilities = rv_cio_iport_abilities(rv_pdko_cio(frame.pdk), 0);
     round->abilities = abilities;
-    round->sensor = (abilities & RV_ISOURCE_GYRO_MOVE) != 0;
+    round->sensor = squid_input_uses_sensor(frame.input.state.motion, abilities);
     round->phase_before = round->game.phase;
     round->happened = {};
     const bool rear = (frame.input.pressed & RV_ISOURCE_REAR_BTTN_LEFT_UPPER) != 0;
