@@ -16,9 +16,9 @@ install the pinned Emscripten SDK before the first web build.
 
 Open `web/index.html` in a browser. The output contains the console and
 the bundled disc. The `[touch_pad]` section of [disc.toml](../disc.toml)
-enables the D-pad, face buttons, and motion input from the phone.
-The stick, triggers, bumpers, trackpads, rear buttons, and View/Menu
-are hidden in the touch layout. See the [player guide](game/README.md)
+enables the D-pad, face buttons, phone motion, and the menu group,
+which displays View and Menu. Sticks, triggers, bumpers, trackpads, and
+rear buttons are hidden in the touch layout. See the [player guide](game/README.md)
 for calibration and fallback controls.
 
 ## Tests
@@ -36,7 +36,7 @@ python3 tests/check-budgets.py
 
 - [run.sh](../tests/run.sh) builds and runs every `tests/test-*.cpp`.
 - [check-touch-pad.sh](../tests/check-touch-pad.sh) builds a copy of the
-  disc and checks the manifest for the D-pad, face buttons, and gyroscope.
+  disc and checks the manifest for the configured touch-pad groups.
   Use the launcher from the extracted development tools for this check.
 - [check-budgets.py](../tests/check-budgets.py) derives worst-case triangle
   usage and sound memory use from the assets and source constants, then
@@ -70,7 +70,7 @@ Pausing keeps the current music playing.
 
 The game uses an entity-component-system (ECS). The scene file
 [main.scene.toml](../scenes/main.scene.toml) defines the objects and their
-components in scene format 2.0. The `camera` object has a `lens`. The
+components. The `camera` object has a `lens`. The
 `round` object carries the `squid_round`, `squid_view`, `squid_effects`,
 and `squid_music` components.
 
@@ -81,14 +81,5 @@ The disc's 2D layer draws the HUD and star field.
 [squid-texts.hpp](../src/squid-texts.hpp) holds the Russian and English
 on-screen text.
 
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| [disc.toml](../disc.toml) | Disc manifest with sources, assets, streamed music, touch layout, and budgets |
-| [src/](../src/) | C++ game code |
-| [scenes/](../scenes/) | Scene objects, camera, and round components |
-| [assets/](../assets/) | Sound effects and music in `snd/`, models in `models/`, and the Earth texture in `tex/` |
-| [tests/](../tests/) | Host unit tests, touch-pad manifest check, and budget check |
-| [docs/](./) | Player guide, development guide, and original prototype design document |
-| [docs/media/](media/) | Directory reserved for screenshots |
+See the [repository layout](../README.md#repository-layout) for the
+main source, asset, and test directories.
